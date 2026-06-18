@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IC.TP — Dashboard</title>
+  <meta name="description" content="Статус проекта IC.TP: дорожная карта, индекс зрелости, задачи участников, инструменты.">
+  <meta property="og:title" content="IC.TP — Dashboard">
+  <meta property="og:description" content="Статус проекта IC.TP: дорожная карта, индекс зрелости, задачи участников, инструменты.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      /* Light mode */
+      --bg: 255 255 255;
+      --foreground: 0 0 0;
+      --muted: 115 115 115;
+      --muted-foreground: 115 115 115;
+      --border: 229 229 229;
+      --input: 229 229 229;
+      --ring: 0 0 0;
+      --accent: 0 0 0;
+      --accent-foreground: 255 255 255;
+      --destructive: 220 38 38;
+      --destructive-foreground: 255 255 255;
+      --secondary: 226 232 240;
+      --secondary-foreground: 15 23 42;
+      --primary: 0 0 0;
+      --primary-foreground: 255 255 255;
+    }
+
+    [data-theme="dark"] {
+      --bg: 0 0 0;
+      --foreground: 255 255 255;
+      --muted: 120 113 108;
+      --muted-foreground: 161 159 157;
+      --border: 39 39 42;
+      --input: 39 39 42;
+      --ring: 255 255 255;
+      --accent: 255 255 255;
+      --accent-foreground: 0 0 0;
+      --destructive: 239 68 68;
+      --destructive-foreground: 0 0 0;
+      --secondary: 39 39 42;
+      --secondary-foreground: 228 228 231;
+      --primary: 255 255 255;
+      --primary-foreground: 0 0 0;
+    }
+
+    * {
+      @apply border-border;
+    }
+
+    html {
+      @apply scroll-smooth;
+      color-scheme: light;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+    }
+
+    body {
+      @apply bg-background text-foreground;
+      background-color: rgb(var(--bg));
+      color: rgb(var(--foreground));
+    }
+
+    .bg-background { background-color: rgb(var(--bg)); }
+    .bg-foreground { background-color: rgb(var(--foreground)); }
+    .bg-card { background-color: rgb(var(--bg)); }
+    .bg-primary { background-color: rgb(var(--primary)); }
+    .bg-primary-foreground { background-color: rgb(var(--primary-foreground)); }
+    .bg-secondary { background-color: rgb(var(--secondary)); }
+    .bg-secondary-foreground { background-color: rgb(var(--secondary-foreground)); }
+    .bg-muted { background-color: rgb(var(--muted)); }
+    .bg-accent { background-color: rgb(var(--accent)); }
+
+    .text-foreground { color: rgb(var(--foreground)); }
+    .text-muted-foreground { color: rgb(var(--muted-foreground)); }
+    .text-secondary-foreground { color: rgb(var(--secondary-foreground)); }
+
+    .border-border { border-color: rgb(var(--border)); }
+    .ring-ring { box-shadow: 0 0 0 3px rgb(var(--ring) / 0.1); }
+  </style>
+</head>
+<body class="transition-colors duration-200">
+
+<div class="min-h-screen bg-background">
+  <!-- Header -->
+  <header class="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-md flex items-center justify-center">
+          <span class="text-white font-bold text-sm">IC</span>
+        </div>
+        <h1 class="text-lg font-semibold tracking-tight">IC.TP</h1>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <span class="text-sm text-muted-foreground font-mono" id="header-date"></span>
+        <button class="inline-flex items-center justify-center rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" onclick="location.reload()">Обновить</button>
+        <button id="theme-toggle" class="inline-flex items-center justify-center rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium ring-offset-background transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+          <svg class="h-4 w-4 hidden dark:block" id="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <svg class="h-4 w-4 block dark:hidden" id="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main content -->
+  <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Tabs -->
+    <div class="flex gap-1 mb-8 border-b border-border">
+      <button class="nav-tab active px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground data-[active=true]:text-foreground data-[active=true]:border-b-2 data-[active=true]:border-primary transition-colors" data-panel="overview">Сводная</button>
+      <button class="nav-tab px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground data-[active=true]:text-foreground data-[active=true]:border-b-2 data-[active=true]:border-primary transition-colors" data-panel="methodology">Методология</button>
+      <button class="nav-tab px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground data-[active=true]:text-foreground data-[active=true]:border-b-2 data-[active=true]:border-primary transition-colors" data-panel="participants">Участники</button>
+      <button class="nav-tab px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground data-[active=true]:text-foreground data-[active=true]:border-b-2 data-[active=true]:border-primary transition-colors" data-panel="tools">Инструменты</button>
+    </div>
+
+    <!-- Overview panel -->
+    <div id="overview" class="panel space-y-8">
+      <!-- Stats grid -->
+      <div class="grid grid-cols-4 gap-4">
+        <div class="border border-border rounded-lg p-4 bg-card hover:border-primary/50 transition-colors">
+          <p class="text-xs font-medium text-muted-foreground uppercase mb-2">До дедлайна</p>
+          <p class="text-3xl font-bold tracking-tighter mb-1" id="kpi-days"></p>
+          <p class="text-xs text-muted-foreground">1 июля 2026</p>
+        </div>
+        <div class="border border-border rounded-lg p-4 bg-card hover:border-primary/50 transition-colors cursor-pointer nav-click" data-panel="participants">
+          <p class="text-xs font-medium text-muted-foreground uppercase mb-2">Открытых задач</p>
+          <p class="text-3xl font-bold tracking-tighter mb-1">3</p>
+          <p class="text-xs text-muted-foreground">#15 · #19 · #21 →</p>
+        </div>
+        <div class="border border-border rounded-lg p-4 bg-card hover:border-primary/50 transition-colors cursor-pointer nav-click" data-panel="methodology">
+          <p class="text-xs font-medium text-muted-foreground uppercase mb-2">Индекс зрелости</p>
+          <p class="text-3xl font-bold tracking-tighter text-blue-600 dark:text-blue-400 mb-1">5.1</p>
+          <p class="text-xs text-muted-foreground">из 10 →</p>
+        </div>
+        <div class="border border-border rounded-lg p-4 bg-card hover:border-primary/50 transition-colors">
+          <p class="text-xs font-medium text-muted-foreground uppercase mb-2">До след. milestone</p>
+          <p class="text-3xl font-bold tracking-tighter mb-1" id="kpi-ms"></p>
+          <p class="text-xs text-muted-foreground">25.06.2026</p>
+        </div>
+      </div>
+
+      <!-- Roadmap -->
+      <div>
+        <h2 class="text-sm font-semibold mb-4">Дорожная карта</h2>
+        <div class="border border-border rounded-lg divide-y divide-border">
+          <div class="flex items-center gap-3 p-4 hover:bg-secondary/50 transition-colors">
+            <div class="w-2.5 h-2.5 bg-green-600 rounded-full flex-shrink-0"></div>
+            <div class="flex-1">
+              <p class="font-medium text-sm">Онбординг ЦИРа</p>
+              <p class="text-xs text-muted-foreground">05.06.2026</p>
+            </div>
+            <span class="text-xs px-2 py-1 bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-300 rounded-md">Закрыт</span>
+          </div>
+          <div class="flex items-center gap-3 p-4 hover:bg-secondary/50 transition-colors">
+            <div class="w-2.5 h-2.5 bg-blue-600 rounded-full flex-shrink-0 animate-pulse"></div>
+            <div class="flex-1">
+              <p class="font-medium text-sm">Рамка готова</p>
+              <p class="text-xs text-muted-foreground">15.06.2026</p>
+            </div>
+            <span class="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 rounded-md">Закрывается</span>
+          </div>
+          <div class="flex items-center gap-3 p-4 hover:bg-secondary/50 transition-colors">
+            <div class="w-2.5 h-2.5 border-2 border-muted-foreground rounded-full flex-shrink-0"></div>
+            <div class="flex-1">
+              <p class="font-medium text-sm">Сценарий онбординга</p>
+              <p class="text-xs text-muted-foreground">25.06.2026</p>
+            </div>
+            <span class="text-xs px-2 py-1 bg-secondary text-muted-foreground rounded-md">Следующий</span>
+          </div>
+          <div class="flex items-center gap-3 p-4 hover:bg-secondary/50 transition-colors">
+            <div class="w-2.5 h-2.5 border-2 border-muted-foreground rounded-full flex-shrink-0"></div>
+            <div class="flex-1">
+              <p class="font-medium text-sm">Передача в проект</p>
+              <p class="text-xs text-muted-foreground">01.07.2026</p>
+            </div>
+            <span class="text-xs px-2 py-1 bg-secondary text-muted-foreground rounded-md">Дедлайн</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick links -->
+      <div>
+        <h2 class="text-sm font-semibold mb-4">Быстрые ссылки</h2>
+        <div class="grid grid-cols-3 gap-3">
+          <a href="https://github.com/denisrudomanenko-stack/IC.TP/issues" target="_blank" class="flex items-start gap-3 p-3 border border-border rounded-lg hover:bg-secondary/50 transition-colors group">
+            <span class="text-lg">📋</span>
+            <div class="flex-1">
+              <p class="text-sm font-medium group-hover:text-foreground">GitHub Issues</p>
+              <p class="text-xs text-muted-foreground">Задачи и обсуждения</p>
+            </div>
+          </a>
+          <a href="https://github.com/denisrudomanenko-stack/IC.TP/blob/main/deliverables/target-result.md" target="_blank" class="flex items-start gap-3 p-3 border border-border rounded-lg hover:bg-secondary/50 transition-colors group">
+            <span class="text-lg">🎯</span>
+            <div class="flex-1">
+              <p class="text-sm font-medium group-hover:text-foreground">Образ результата</p>
+              <p class="text-xs text-muted-foreground">target-result.md · v0.2</p>
+            </div>
+          </a>
+          <a href="https://github.com/denisrudomanenko-stack/IC.TP/blob/main/deliverables/ic-tp-briefing-for-artur.md" target="_blank" class="flex items-start gap-3 p-3 border border-border rounded-lg hover:bg-secondary/50 transition-colors group">
+            <span class="text-lg">📄</span>
+            <div class="flex-1">
+              <p class="text-sm font-medium group-hover:text-foreground">Справка для Артура</p>
+              <p class="text-xs text-muted-foreground">ic-tp-briefing-for-artur.md</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Methodology panel -->
+    <div id="methodology" class="panel space-y-8 hidden">
+      <!-- Maturity -->
+      <div>
+        <h2 class="text-sm font-semibold mb-4">Индекс зрелости</h2>
+        <div class="border border-border rounded-lg p-6 bg-card">
+          <div class="flex items-baseline gap-3 mb-8">
+            <div class="text-5xl font-bold tracking-tighter" id="mat-avg">5.1</div>
+            <div class="text-sm text-muted-foreground">/ 10 по 6 измерениям</div>
+          </div>
+          <div class="space-y-5" id="mat-bars"></div>
+        </div>
+      </div>
+
+      <!-- Artifacts -->
+      <div>
+        <h2 class="text-sm font-semibold mb-4">Методологический корпус</h2>
+        <div class="border border-border rounded-lg divide-y divide-border">
+          <div class="flex items-center gap-3 p-4 hover:bg-secondary/50 transition-colors">
+            <div class="w-2.5 h-2.5 bg-green-600 rounded-full flex-shrink-0"></div>
+            <div class="flex-1"><p class="font-medium text-sm">ArchiMate — язык архитектурного описания</p></div>
+            <span class="text-xs px-2 py-1 bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-300 rounded-md">Загружен</span>
+          </div>
+          <div class="flex items-center gap-3 p-4 hover:bg-secondary/50 transition-colors">
+            <div class="w-2.5 h-2.5 bg-green-600 rounded-full flex-shrink-0"></div>
+            <div class="flex-1"><p class="font-medium text-sm">TOGAF-ADM — управление архитектурным переходом</p></div>
+            <span class="text-xs px-2 py-1 bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-300 rounded-md">Загружен</span>
+          </div>
+          <div class="flex items-center gap-3 p-4 hover:bg-secondary/50 transition-colors">
+            <div class="w-2.5 h-2.5 bg-green-600 rounded-full flex-shrink-0"></div>
+            <div class="flex-1"><p class="font-medium text-sm">Идеализированное проектирование (Акофф)</p></div>
+            <span class="text-xs px-2 py-1 bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-300 rounded-md">Загружен</span>
+          </div>
+          <div class="flex items-center gap-3 p-4 hover:bg-secondary/50 transition-colors">
+            <div class="w-2.5 h-2.5 bg-green-600 rounded-full flex-shrink-0"></div>
+            <div class="flex-1"><p class="font-medium text-sm">СМД-методология (Щедровицкий)</p></div>
+            <span class="text-xs px-2 py-1 bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-300 rounded-md">Загружен</span>
+          </div>
+          <div class="flex items-center gap-3 p-4 hover:bg-secondary/50 transition-colors">
+            <div class="w-2.5 h-2.5 bg-green-600 rounded-full flex-shrink-0"></div>
+            <div class="flex-1"><p class="font-medium text-sm">Кооперация — принципы совместной работы</p></div>
+            <span class="text-xs px-2 py-1 bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-300 rounded-md">Загружен</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Participants panel -->
+    <div id="participants" class="panel space-y-8 hidden">
+      <div>
+        <h2 class="text-sm font-semibold mb-4">Команда ЦИРа</h2>
+        <div class="grid grid-cols-3 gap-4">
+          <div class="border border-border rounded-lg overflow-hidden bg-card">
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-4 text-white">
+              <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center text-lg font-bold mb-3">Д</div>
+              <p class="font-semibold text-sm">Денис Рудоманенко</p>
+              <p class="text-xs text-white/70 font-mono">@denisrudomanenko-stack</p>
+              <span class="inline-block text-xs px-2 py-1 bg-white/20 rounded text-white font-medium mt-2">Методолог</span>
+            </div>
+            <div class="p-3 space-y-2">
+              <p class="text-xs"><span class="font-mono text-muted-foreground">#15</span> Ревью Activity Tracker</p>
+              <p class="text-xs"><span class="font-mono text-muted-foreground">PR#26</span> Ревью Стража Phase 1</p>
+            </div>
+          </div>
+          <div class="border border-border rounded-lg overflow-hidden bg-card">
+            <div class="bg-gradient-to-r from-cyan-600 to-blue-600 p-4 text-white">
+              <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center text-lg font-bold mb-3">А</div>
+              <p class="font-semibold text-sm">Алексей Шарненков</p>
+              <p class="text-xs text-white/70 font-mono">@sharnenkov</p>
+              <span class="inline-block text-xs px-2 py-1 bg-white/20 rounded text-white font-medium mt-2">Реализатор</span>
+            </div>
+            <div class="p-3 space-y-2">
+              <p class="text-xs"><span class="font-mono text-muted-foreground">#21</span> Тест Белбина</p>
+              <p class="text-xs"><span class="font-mono text-muted-foreground">#19</span> Рецензия интерфейса</p>
+            </div>
+          </div>
+          <div class="border border-border rounded-lg overflow-hidden bg-card">
+            <div class="bg-gradient-to-r from-emerald-600 to-cyan-600 p-4 text-white">
+              <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center text-lg font-bold mb-3">Б</div>
+              <p class="font-semibold text-sm">Бронислав</p>
+              <p class="text-xs text-white/70 font-mono">@Bronislav28</p>
+              <span class="inline-block text-xs px-2 py-1 bg-white/20 rounded text-white font-medium mt-2">Разработчик</span>
+            </div>
+            <div class="p-3 space-y-2">
+              <p class="text-xs"><span class="font-mono text-muted-foreground">#15</span> Ревью Activity Tracker</p>
+              <p class="text-xs"><span class="font-mono text-muted-foreground">#21</span> Тест Белбина</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tools panel -->
+    <div id="tools" class="panel space-y-8 hidden">
+      <div>
+        <h2 class="text-sm font-semibold mb-4">Страж (Guardian)</h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="border border-border rounded-lg p-4 bg-card">
+            <div class="flex items-start justify-between mb-3">
+              <div>
+                <p class="text-xs font-medium text-muted-foreground uppercase">Фаза 1</p>
+                <p class="font-semibold text-sm mt-1">Гигиена репозитория</p>
+              </div>
+              <span class="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 rounded-md">PR #26</span>
+            </div>
+            <p class="text-xs text-muted-foreground">Детерминированные проверки: структура, метаданные, правила PR.</p>
+          </div>
+          <div class="border border-border rounded-lg p-4 bg-card opacity-60">
+            <div class="flex items-start justify-between mb-3">
+              <div>
+                <p class="text-xs font-medium text-muted-foreground uppercase">Фаза 2</p>
+                <p class="font-semibold text-sm mt-1">Scope Monitor</p>
+              </div>
+              <span class="text-xs px-2 py-1 bg-secondary text-muted-foreground rounded-md">⏳</span>
+            </div>
+            <p class="text-xs text-muted-foreground">Семантический мониторинг. Telegram-бот о несоответствиях.</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-sm font-semibold mb-4">Технологический стек</h2>
+        <div class="border border-border rounded-lg divide-y divide-border overflow-hidden">
+          <div class="flex items-center justify-between p-4 hover:bg-secondary/50 transition-colors">
+            <div>
+              <p class="font-medium text-sm">GitHub</p>
+              <p class="text-xs text-muted-foreground">Единая точка истины</p>
+            </div>
+            <span class="text-xs px-2 py-1 bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-300 rounded-md">✓</span>
+          </div>
+          <div class="flex items-center justify-between p-4 hover:bg-secondary/50 transition-colors">
+            <div>
+              <p class="font-medium text-sm">GitHub Actions</p>
+              <p class="text-xs text-muted-foreground">Триггеры Стража</p>
+            </div>
+            <span class="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 rounded-md">PR #26</span>
+          </div>
+          <div class="flex items-center justify-between p-4 hover:bg-secondary/50 transition-colors">
+            <div>
+              <p class="font-medium text-sm">Claude API</p>
+              <p class="text-xs text-muted-foreground">Ядро агентов</p>
+            </div>
+            <span class="text-xs px-2 py-1 bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-300 rounded-md">✓</span>
+          </div>
+          <div class="flex items-center justify-between p-4 hover:bg-secondary/50 transition-colors">
+            <div>
+              <p class="font-medium text-sm">MCP</p>
+              <p class="text-xs text-muted-foreground">Стандарт интеграции</p>
+            </div>
+            <span class="text-xs px-2 py-1 bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-300 rounded-md">✓</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Theme toggle
+  const themeToggle = document.getElementById('theme-toggle');
+  const html = document.documentElement;
+
+  const currentTheme = localStorage.getItem('theme') || 'light';
+  html.setAttribute('data-theme', currentTheme);
+
+  themeToggle.addEventListener('click', () => {
+    const theme = html.getAttribute('data-theme');
+    const newTheme = theme === 'light' ? 'dark' : 'light';
+    html.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+  });
+
+  // Panel navigation
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const panel = tab.dataset.panel;
+      document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.nav-tab').forEach(t => t.removeAttribute('data-active'));
+      document.getElementById(panel).classList.remove('hidden');
+      tab.setAttribute('data-active', 'true');
+    });
+  });
+
+  document.querySelectorAll('.nav-click').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const panel = btn.dataset.panel;
+      document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.nav-tab').forEach(t => t.removeAttribute('data-active'));
+      document.getElementById(panel).classList.remove('hidden');
+      document.querySelector(`[data-panel="${panel}"]`).setAttribute('data-active', 'true');
+    });
+  });
+
+  // Dates
+  const today = new Date();
+  const deadline = new Date('2026-07-01');
+  const nextMs = new Date('2026-06-25');
+  const diffDays = (a, b) => Math.max(0, Math.ceil((b - a) / 86400000));
+
+  document.getElementById('header-date').textContent = today.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  document.getElementById('kpi-days').textContent = diffDays(today, deadline);
+  document.getElementById('kpi-ms').textContent = diffDays(today, nextMs);
+
+  // Maturity
+  const dims = [
+    { name: 'Методологическая рамка', score: 8.5, tip: '5/5 файлов корпуса загружены. Адаптированы к задаче.' },
+    { name: 'Команда', score: 6.5, tip: 'Трое с агентами. Позиции формируются после первой встречи.' },
+    { name: 'Артефакты', score: 5.5, tip: 'Образ результата v0.2, страж-концепт и онбординг готовы.' },
+    { name: 'Динамика реализации', score: 4.5, tip: 'Встреча 15.06 прошла, PR #26 в работе. До дедлайна ~14 дней.' },
+    { name: 'Процесс рефлексии', score: 3.5, tip: 'Первая рефлексия зафиксирована. Ритма ещё нет.' },
+    { name: 'Готовность к передаче', score: 2.0, tip: 'Рубен не вовлечён. Запланировано на 01.07.' },
+  ];
+
+  const avg = (dims.reduce((s, d) => s + d.score, 0) / dims.length).toFixed(1);
+  document.getElementById('mat-avg').textContent = avg;
+
+  const barsEl = document.getElementById('mat-bars');
+  dims.forEach((d, i) => {
+    const width = d.score * 10;
+    const color = d.score >= 7 ? 'bg-green-600' : d.score >= 4 ? 'bg-blue-600' : 'bg-red-600';
+    const id = `t${i}`;
+
+    barsEl.insertAdjacentHTML('beforeend', `
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-medium">${d.name}</span>
+            <div class="relative group">
+              <button class="w-4 h-4 border border-border rounded-full text-muted-foreground text-xs hover:border-foreground hover:text-foreground transition-colors flex items-center justify-center font-bold">?</button>
+              <div class="hidden group-hover:block absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 bg-card border border-border rounded-md p-3 text-xs text-muted-foreground shadow-lg z-10">
+                <p class="font-medium text-foreground mb-1">Как считается</p>
+                <p>${d.tip}</p>
+              </div>
+            </div>
+          </div>
+          <span class="text-xs text-muted-foreground font-mono">${d.score} / 10</span>
+        </div>
+        <div class="w-full bg-secondary rounded-full h-2 overflow-hidden">
+          <div class="h-full ${color} rounded-full transition-all duration-700" style="width: 0%" data-width="${width}%"></div>
+        </div>
+      </div>
+    `);
+  });
+
+  requestAnimationFrame(() => {
+    document.querySelectorAll('[data-width]').forEach((el, i) => {
+      setTimeout(() => { el.style.width = el.dataset.width; }, i * 80);
+    });
+  });
+</script>
+
+</body>
+</html>
